@@ -351,6 +351,11 @@ input[type="date"].inp { min-height: 44px; }
 .wrange::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--key); }
 .wrange::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 2px solid var(--key); }
 .wrange:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 12px; }
+.data-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.data-bar .data-note { font-size: 12.5px; color: var(--quiet); }
+.restore-box { margin-top: 10px; }
+.restore-box p { font-size: 13.5px; line-height: 1.5; }
+.restore-box .confirm { margin-top: 10px; }
 .hint { margin-top: 6px; font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
 
 /* Supplier cards */
@@ -526,10 +531,35 @@ input[type="date"].inp { min-height: 44px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="glyph-plus" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+    <g id="glyph-minus" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></g>
+    <g id="glyph-check" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></g>
+    <g id="glyph-chevron-down" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></g>
+    <g id="glyph-chevron-up" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></g>
+    <g id="glyph-rotate-ccw" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1-.5 4"/></g>
+    <g id="glyph-download" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M4 20h16"/></g>
+    <g id="glyph-upload" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9.5l5-5 5 5M4 20h16"/></g>
+  </defs>
+</svg>
 <div class="shell">
   <header class="top">
     <h1>중국 업체 개발 추진 툴</h1>
     <p class="top-sub">자동차부품 조립 자동화라인 · 제작원가 절감 · 제작일정 단축 · 글로벌 A/S 인프라 활용</p>
+    <div class="data-bar">
+      <button type="button" class="btn fill sm" id="backupBtn"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-download"></use></svg>백업 저장</button>
+      <button type="button" class="btn fill sm" id="restoreBtn"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-upload"></use></svg>백업 불러오기</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      <span class="data-note">입력 내용은 이 브라우저에만 저장됩니다</span>
+    </div>
+    <section class="card restore-box" id="restoreBox" role="alertdialog" aria-labelledby="restoreText" hidden>
+      <p id="restoreText"></p>
+      <div class="confirm">
+        <button type="button" class="btn fill sm" id="restoreCancel">취소</button>
+        <button type="button" class="btn danger-solid sm" id="restoreApply">현재 내용을 바꾸고 불러오기</button>
+      </div>
+    </section>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="화면 전환">
@@ -556,7 +586,7 @@ input[type="date"].inp { min-height: 44px; }
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">평가 항목 가중치</h2>
-          <button type="button" class="btn fill sm" id="resetWeights"><svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>기본값</button>
+          <button type="button" class="btn fill sm" id="resetWeights"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>기본값</button>
         </div>
         <div id="weights"></div>
         <p class="hint" id="weightSum"></p>
@@ -565,7 +595,7 @@ input[type="date"].inp { min-height: 44px; }
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">후보 업체 비교 · 편집</h2>
-          <button type="button" class="btn fill sm" id="addSupplier"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>업체 추가</button>
+          <button type="button" class="btn fill sm" id="addSupplier"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-plus"></use></svg>업체 추가</button>
         </div>
         <div id="supplierList" class="stack"></div>
       </section>
@@ -589,7 +619,7 @@ input[type="date"].inp { min-height: 44px; }
       <div id="stepList" class="stack"></div>
 
       <section class="card">
-        <button type="button" class="btn fill block" id="addStep"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>단계 추가</button>
+        <button type="button" class="btn fill block" id="addStep"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-plus"></use></svg>단계 추가</button>
       </section>
     </section>
 
@@ -606,7 +636,7 @@ input[type="date"].inp { min-height: 44px; }
         </div>
         <div class="btn-row">
           <button type="button" class="btn key" id="copyBtn">보고서 텍스트 복사</button>
-          <a class="btn fill" id="mdBtn" href="#" download="중국_업체_개발_추진_보고_초안.md"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>마크다운(.md) 다운로드</a>
+          <a class="btn fill" id="mdBtn" href="#" download="중국_업체_개발_추진_보고_초안.md"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-download"></use></svg>마크다운(.md) 다운로드</a>
         </div>
         <textarea id="copyFallback" class="inp copy-fallback" rows="6" readonly hidden aria-label="복사용 보고서 텍스트"></textarea>
         <p class="hint">‘보고서 텍스트 복사’를 누르면 보고서가 아래에 전체 텍스트로 표시됩니다. 길게 눌러 전체를 선택해 복사할 수 있습니다.</p>
@@ -1292,6 +1322,98 @@ function buildMarkdown(m) {
   L.push('※ 본 보고서는 ‘중국 업체 개발 추진 툴’ 입력값으로 자동 생성된 초안입니다.');
   return L.join('\n');
 }
+
+/* --- backup file --- */
+const BACKUP_APP = 'china-supplier-development-tool';
+const BACKUP_VERSION = 1;
+const SUPPLIER_TEXT_FIELDS = ['name', 'costRate', 'leadWeeks', 'asNote', 'paymentNote', 'pros', 'cons', 'risk'];
+const STEP_TEXT_FIELDS = ['title', 'period', 'owner', 'output'];
+const META_FIELDS = ['title', 'date', 'project', 'request', 'paymentTerms'];
+function isDateText(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v); }
+function buildBackup(data, savedAt) {
+  return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, savedAt: savedAt, data: data }, null, 2);
+}
+/* Checks a backup file and returns clean data. Throws an Error with a message for the user. */
+function parseBackup(text) {
+  const isObj = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
+  const str = function (v) { return typeof v === 'string' || typeof v === 'number' ? String(v) : ''; };
+  let file;
+  try { file = JSON.parse(String(text).replace(/^\ufeff/, '')); }
+  catch (e) { throw new Error('백업 파일을 읽을 수 없습니다. 파일이 손상되지 않았는지 확인해 주세요.'); }
+  if (!isObj(file) || file.app !== BACKUP_APP) throw new Error('이 툴에서 저장한 백업 파일이 아닙니다.');
+  if (file.version !== BACKUP_VERSION) throw new Error('지원하지 않는 버전의 백업 파일입니다.');
+  const d = file.data;
+  if (!isObj(d) || !isObj(d.meta) || !isObj(d.weights) || !Array.isArray(d.suppliers) || !Array.isArray(d.steps) ||
+      !d.suppliers.every(isObj) || !d.steps.every(isObj)) {
+    throw new Error('백업 파일의 내용이 빠져 있거나 형식이 맞지 않습니다.');
+  }
+  const ids = function (list, prefix) {
+    const used = {};
+    return list.map(function (x, i) {
+      let id = str(x.id);
+      if (!/^[A-Za-z0-9]{1,40}$/.test(id) || used['_' + id]) id = prefix + 'r' + i;
+      while (used['_' + id]) id += 'x';
+      used['_' + id] = true;
+      return id;
+    });
+  };
+  const supplierIds = ids(d.suppliers, 's');
+  const stepIds = ids(d.steps, 'p');
+  const meta = {};
+  META_FIELDS.forEach(function (k) { meta[k] = str(d.meta[k]); });
+  if (!isDateText(meta.date)) meta.date = '';
+  const weights = {};
+  CRITERIA.forEach(function (c) { weights[c.id] = clampWeight(d.weights[c.id]); });
+  return {
+    savedAt: str(file.savedAt),
+    meta: meta,
+    weights: weights,
+    suppliers: d.suppliers.map(function (s, i) {
+      const out = { id: supplierIds[i], verify: VERIFY_STATES.indexOf(s.verify) !== -1 ? s.verify : '확인필요', req: {}, scores: {} };
+      SUPPLIER_TEXT_FIELDS.forEach(function (f) { out[f] = str(s[f]); });
+      REQUIRED_CONDITIONS.forEach(function (c) { out.req[c.id] = reqState(isObj(s.req) ? s.req[c.id] : ''); });
+      CRITERIA.forEach(function (c) { out.scores[c.id] = clampScore(isObj(s.scores) ? s.scores[c.id] : ''); });
+      return out;
+    }),
+    steps: d.steps.map(function (s, i) {
+      const out = { id: stepIds[i], status: PLAN_STATES.indexOf(s.status) !== -1 ? s.status : '예정', due: isDateText(str(s.due)) ? str(s.due) : '' };
+      STEP_TEXT_FIELDS.forEach(function (f) { out[f] = str(s[f]); });
+      return out;
+    })
+  };
+}
+function backupEntries(b) {
+  const out = [];
+  META_FIELDS.forEach(function (k) { out.push([KEY.meta(k), b.meta[k]]); });
+  CRITERIA.forEach(function (c) { out.push([KEY.weight(c.id), b.weights[c.id]]); });
+  b.suppliers.forEach(function (s) {
+    SUPPLIER_TEXT_FIELDS.concat('verify').forEach(function (f) { out.push([KEY.supplierField(s.id, f), s[f]]); });
+    REQUIRED_CONDITIONS.forEach(function (c) { out.push([KEY.supplierReq(s.id, c.id), s.req[c.id]]); });
+    CRITERIA.forEach(function (c) { out.push([KEY.supplierScore(s.id, c.id), s.scores[c.id]]); });
+  });
+  b.steps.forEach(function (s) {
+    STEP_TEXT_FIELDS.concat('status', 'due').forEach(function (f) { out.push([KEY.planField(s.id, f), s[f]]); });
+  });
+  out.push([KEY.supplierIds, JSON.stringify(b.suppliers.map(function (s) { return s.id; }))]);
+  out.push([KEY.planIds, JSON.stringify(b.steps.map(function (s) { return s.id; }))]);
+  return out;
+}
+/* All or nothing: puts the old values back if any write fails. */
+function writeBackup(ls, b) {
+  const undo = [];
+  try {
+    backupEntries(b).forEach(function (e) {
+      undo.push([e[0], ls.getItem(e[0])]);
+      ls.setItem(e[0], String(e[1]));
+    });
+    return true;
+  } catch (err) {
+    undo.reverse().forEach(function (u) {
+      try { if (u[1] === null) ls.removeItem(u[0]); else ls.setItem(u[0], u[1]); } catch (e) {}
+    });
+    return false;
+  }
+}
 /* ==== LOGIC:END ==== */
 
 /* ==== APP ==== */
@@ -1411,9 +1533,9 @@ function renderWeights() {
       return '<div class="wrow">' +
         '<div class="wrow-head"><span class="wlabel">' + esc(c.label) + '</span><span class="wval" data-wval="' + c.id + '">0%</span></div>' +
         '<div class="wctrl">' +
-        '<button type="button" class="stepbtn" data-wact="dec" data-wcrit="' + c.id + '" aria-label="' + esc(c.label) + ' 가중치 줄이기"><svg class="glyph" aria-hidden="true"><use href="#glyph-minus"></use></svg></button>' +
+        '<button type="button" class="stepbtn" data-wact="dec" data-wcrit="' + c.id + '" aria-label="' + esc(c.label) + ' 가중치 줄이기"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-minus"></use></svg></button>' +
         '<input type="range" class="wrange" min="0" max="50" step="5" data-wcrit="' + c.id + '" aria-label="' + esc(c.label) + ' 가중치">' +
-        '<button type="button" class="stepbtn" data-wact="inc" data-wcrit="' + c.id + '" aria-label="' + esc(c.label) + ' 가중치 늘리기"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg></button>' +
+        '<button type="button" class="stepbtn" data-wact="inc" data-wcrit="' + c.id + '" aria-label="' + esc(c.label) + ' 가중치 늘리기"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-plus"></use></svg></button>' +
         '</div></div>';
     }).join('');
     weightsEl.dataset.built = '1';
@@ -1499,7 +1621,7 @@ function supplierCardHTML(sup) {
       '</div>' +
       '<div class="sup-score-box"><span class="sup-score" data-role="score">0.00</span><span class="quiet tiny">/ 5.00</span></div>' +
       '<div class="sup-line2"><span class="badge neutral" data-role="req"><i class="dot"></i>필수 -/4</span><span class="badge neutral" data-role="verify"><i class="dot"></i>' + esc(sup.verify) + '</span><span class="quiet small" data-role="facts"></span></div>' +
-      '<button type="button" class="btn fill sm sup-toggle" data-action="toggle" aria-expanded="false">편집<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></button>' +
+      '<button type="button" class="btn fill sm sup-toggle" data-action="toggle" aria-expanded="false">편집<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></button>' +
     '</div>' +
     '<div class="sup-body" data-role="body" hidden>' +
       '<label class="fld"><span class="fld-label">업체명</span><input class="inp" data-field="name" type="text" autocomplete="off" value="' + esc(sup.name) + '" placeholder="예: D사 (예시)"></label>' +
@@ -1602,7 +1724,7 @@ listEl.addEventListener('click', function (e) {
     const willOpen = body.hidden;
     body.hidden = !willOpen;
     btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    btn.innerHTML = (willOpen ? '접기' : '편집') + '<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-' + (willOpen ? 'up' : 'down') + '"></use></svg>';
+    btn.innerHTML = (willOpen ? '접기' : '편집') + '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-chevron-' + (willOpen ? 'up' : 'down') + '"></use></svg>';
   } else if (action === 'verify') {
     sup.verify = btn.dataset.value;
     saveSupplierField(store, id, 'verify', sup.verify);
@@ -1766,7 +1888,7 @@ function stepCardHTML(step) {
   }).join('');
   return '<article class="card step" data-id="' + esc(step.id) + '">' +
     '<div class="step-head">' +
-      '<label class="chk-wrap"><input type="checkbox" class="chk" data-action="done" aria-label="단계 완료"><span class="chk-box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span></label>' +
+      '<label class="chk-wrap"><input type="checkbox" class="chk" data-action="done" aria-label="단계 완료"><span class="chk-box"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-check"></use></svg></span></label>' +
       '<div class="step-title-col">' +
         '<div class="step-meta"><span class="phase" data-role="phase">Phase</span><span class="badge neutral" data-role="status"><i class="dot"></i>예정</span></div>' +
         '<input class="inp step-title" data-field="title" type="text" autocomplete="off" value="' + esc(step.title) + '" aria-label="단계명">' +
@@ -2052,6 +2174,61 @@ mdBtn.addEventListener('click', function () {
     mdBtn.href = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(md);
   }
 });
+
+/* ---------- Backup / restore ---------- */
+(function initBackup() {
+  const fileInput = document.getElementById('restoreFile');
+  const box = document.getElementById('restoreBox');
+  let pending = null;
+  const closeBox = function () { pending = null; box.hidden = true; };
+
+  document.getElementById('backupBtn').addEventListener('click', function () {
+    const url = URL.createObjectURL(new Blob([buildBackup(collectState(), new Date().toISOString())], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '중국업체개발_백업_' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    toast('백업 파일을 저장했습니다');
+  });
+  document.getElementById('restoreBtn').addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    const file = fileInput.files[0];
+    closeBox();
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onerror = function () { toast('파일을 읽지 못했습니다'); };
+    reader.onload = function () {
+      try { pending = parseBackup(reader.result); } catch (e) { toast(e.message); return; }
+      const when = new Date(pending.savedAt);
+      document.getElementById('restoreText').textContent = '‘' + file.name + '’' +
+        (isNaN(when) ? '' : ' (' + when.toLocaleString('ko-KR') + ' 저장)') +
+        ' — 업체 ' + pending.suppliers.length + '곳, 추진 단계 ' + pending.steps.length + '개. ' +
+        '불러오면 지금 화면의 내용이 모두 바뀌며 되돌릴 수 없습니다. 필요하면 먼저 ‘백업 저장’을 눌러 주세요.';
+      box.hidden = false;
+      document.getElementById('restoreCancel').focus();
+    };
+    reader.readAsText(file, 'utf-8');
+    fileInput.value = '';
+  });
+  document.getElementById('restoreCancel').addEventListener('click', closeBox);
+  document.getElementById('restoreApply').addEventListener('click', function () {
+    if (!pending) return;
+    const ls = getLocalStorage();
+    if (!ls || !writeBackup(ls, pending)) {
+      toast('브라우저 저장소에 쓸 수 없어 불러오지 못했습니다. 기존 내용은 그대로입니다.');
+      return;
+    }
+    sessionSet('ui.restored', '1');
+    location.reload();
+  });
+  if (sessionGet('ui.restored', '') === '1') {
+    sessionSet('ui.restored', '');
+    toast('백업을 불러왔습니다');
+  }
+})();
 
 /* ---------- Init ---------- */
 (function init() {
