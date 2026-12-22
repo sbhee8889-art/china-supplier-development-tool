@@ -261,7 +261,7 @@ input[type="date"].inp { min-height: 44px; }
 
 /* Hero (1위 추천) */
 .hero {
-  background: #14181F url(_platform/backdrops/j3.jpg) center / cover;
+  background: linear-gradient(135deg, #1B2330 0%, #14181F 55%, #0E1116 100%);
   color: #FFFFFF;
   border-radius: 20px;
   padding: 18px;
@@ -501,6 +501,49 @@ input[type="date"].inp { min-height: 44px; }
 .rfoot { margin-top: 20px; font-size: 12px; color: var(--quiet); line-height: 1.5; }
 .copy-fallback { margin-top: 10px; min-height: 150px; font-size: 12.5px; line-height: 1.55; }
 
+/* Score guide */
+.guide { margin: 0 0 12px; background: var(--fill); border-radius: 12px; padding: 0 12px; }
+.guide summary {
+  min-height: 44px; display: flex; align-items: center; cursor: pointer;
+  font-size: 13.5px; font-weight: 700; list-style: none;
+}
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::after { content: '＋'; margin-left: auto; color: var(--quiet); font-weight: 700; }
+.guide[open] summary::after { content: '－'; }
+.guide summary:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 8px; }
+.guide-list { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 12px; }
+.guide-item b { font-size: 13.5px; font-weight: 800; }
+.guide-item ul { margin: 4px 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.guide-item li { display: flex; gap: 8px; font-size: 13px; line-height: 1.45; }
+.guide-item .gs { flex: none; min-width: 30px; font-weight: 800; color: var(--quiet); }
+
+/* Plan delay */
+.late-note { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--red); }
+.rl-late { color: var(--red); font-weight: 700; }
+.data-confirm { margin-top: 10px; }
+
+/* Print: 보고서만 깔끔하게 */
+@page { margin: 14mm 12mm; }
+@media print {
+  :root {
+    --ground: #FFFFFF; --card: #FFFFFF; --fill: #F3F4F6; --track: #E3E5E9;
+    --text: #111214; --quiet: #555A62; --faint: #8A9099; --key: #000000; --on-key: #FFFFFF;
+    --green: #0B6B42; --green-bg: #E3F3EB; --amber: #7A4900; --amber-bg: #FBEFD5;
+    --red: #A3261E; --red-bg: #FBE8E6;
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #FFFFFF; font-size: 12.5px; }
+  .shell { max-width: none; padding: 0; }
+  .top, .tabs, .toast, #pane-compare, #pane-plan, .data-card,
+  #pane-report > .card:first-child, #pane-report .card-head .quiet { display: none !important; }
+  .panes { display: block !important; }
+  #pane-report { display: block !important; }
+  #pane-report .card { padding: 0; border-radius: 0; }
+  #pane-report .card-head { display: none; }
+  .rcmp, .rplan-row, .rreq, .rchecklist, .stat { break-inside: avoid; page-break-inside: avoid; }
+  .rsec h3 { break-after: avoid; page-break-after: avoid; }
+}
+
 /* Toast */
 .toast {
   position: fixed;
@@ -526,6 +569,19 @@ input[type="date"].inp { min-height: 44px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="glyph-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+    <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="glyph-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="glyph-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="glyph-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
+    <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v5h5"/><path d="M3.5 13a8.5 8.5 0 1 0 2.2-6.6L3 9"/></symbol>
+    <symbol id="glyph-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4.5A1.5 1.5 0 0 1 3 16.5v-5A2.5 2.5 0 0 1 5.5 9h13a2.5 2.5 0 0 1 2.5 2.5v5a1.5 1.5 0 0 1-1.5 1.5H18"/><path d="M6 14h12v7H6z"/></symbol>
+  </defs>
+</svg>
 <div class="shell">
   <header class="top">
     <h1>중국 업체 개발 추진 툴</h1>
@@ -567,6 +623,11 @@ input[type="date"].inp { min-height: 44px; }
           <h2 class="card-title">후보 업체 비교 · 편집</h2>
           <button type="button" class="btn fill sm" id="addSupplier"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>업체 추가</button>
         </div>
+        <details class="guide">
+          <summary>평가 점수 기준 보기 (1~5점)</summary>
+          <p class="hint" style="margin-top:4px">평가자마다 점수가 달라지지 않도록 아래 예시 기준을 맞춰 쓰세요. 사내 기준에 맞게 조정해도 됩니다.</p>
+          <div id="scoreGuide" class="guide-list"></div>
+        </details>
         <div id="supplierList" class="stack"></div>
       </section>
     </section>
@@ -607,6 +668,7 @@ input[type="date"].inp { min-height: 44px; }
         <div class="btn-row">
           <button type="button" class="btn key" id="copyBtn">보고서 텍스트 복사</button>
           <a class="btn fill" id="mdBtn" href="#" download="중국_업체_개발_추진_보고_초안.md"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>마크다운(.md) 다운로드</a>
+          <button type="button" class="btn fill" id="printBtn"><svg class="glyph" aria-hidden="true"><use href="#glyph-printer"></use></svg>인쇄 · PDF 저장</button>
         </div>
         <textarea id="copyFallback" class="inp copy-fallback" rows="6" readonly hidden aria-label="복사용 보고서 텍스트"></textarea>
         <p class="hint">‘보고서 텍스트 복사’를 누르면 보고서가 아래에 전체 텍스트로 표시됩니다. 길게 눌러 전체를 선택해 복사할 수 있습니다.</p>
@@ -618,6 +680,29 @@ input[type="date"].inp { min-height: 44px; }
           <span class="quiet small">비교 분석 · 추진플랜 입력값 자동 반영</span>
         </div>
         <div id="reportBody" class="rpt"></div>
+      </section>
+
+      <section class="card data-card" aria-labelledby="dataTitle">
+        <h2 class="card-title tight" id="dataTitle">데이터 백업 · 복원</h2>
+        <p class="hint" style="margin-top:0">입력한 내용은 이 브라우저에만 저장됩니다. 다른 PC로 옮기거나 동료와 공유하려면 백업 파일로 저장하세요.</p>
+        <div class="btn-row">
+          <button type="button" class="btn key" id="backupBtn"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>백업 파일 저장</button>
+          <button type="button" class="btn fill" id="restoreBtn"><svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>백업 파일 불러오기</button>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        </div>
+        <div class="confirm data-confirm" id="restoreConfirm" hidden>
+          <span class="confirm-text" id="restoreConfirmText">현재 입력 내용을 백업 파일 내용으로 바꿀까요?</span>
+          <button type="button" class="btn danger-solid sm" id="restoreYes">불러오기</button>
+          <button type="button" class="btn fill sm" id="restoreNo">취소</button>
+        </div>
+        <div class="sup-del" style="margin-top:12px">
+          <button type="button" class="linkbtn" id="resetBtn"><svg class="glyph" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"><use href="#glyph-rotate-ccw"></use></svg>예시 데이터로 초기화</button>
+          <div class="confirm" id="resetConfirm" hidden>
+            <span class="confirm-text">모든 입력 내용을 지우고 예시 데이터로 되돌릴까요? 먼저 백업해 두는 것을 권장합니다.</span>
+            <button type="button" class="btn danger-solid sm" id="resetYes">초기화</button>
+            <button type="button" class="btn fill sm" id="resetNo">취소</button>
+          </div>
+        </div>
       </section>
     </section>
   </main>
@@ -657,6 +742,27 @@ const COMMON_CHECKS = [
   '실제 가동 라인·설비 보유 현황 (현지 실사 사진·영상 확보)',
   '재무 상태·소송·분쟁 이력 (신용 조회 및 공개 기록 확인)'
 ];
+const SCORE_GUIDE = {
+  cost: { 5: '목표 대비 원가 절감 25% 이상, 견적 근거 명확', 3: '절감 10~15% 수준', 1: '절감 5% 미만 또는 견적 근거 없음' },
+  schedule: { 5: '기존 대비 제작일정 30% 이상 단축, 일정표 제시', 3: '10% 내외 단축', 1: '단축 없음 또는 지연 우려' },
+  as: { 5: '주요 고객 지역에 직영 A/S 거점 + 응답시간(SLA) 제시', 3: '일부 지역 거점 또는 현지 파트너 위탁', 1: '해외 거점 없음 또는 확인 불가' },
+  existence: { 5: '사업자·영업허가 원본 + 최근 3년 납품 실적 확인, 현지 실사 완료', 3: '서류는 확인, 현지 실사 전', 1: '증빙 미제출 또는 확인 불가' },
+  tech: { 5: '동종 자동차부품 자동화라인 다수 납품, 품질 이슈 없음', 3: '유사 자동화 경험 있음', 1: '관련 경험 없음 또는 품질 이슈 이력' }
+};
+function localDateStr(d) {
+  const x = d || new Date();
+  const p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate());
+}
+/* 목표 완료일이 지났는데 '완료'가 아니면 지연 일수(1 이상), 아니면 0 */
+function lateDays(due, status, today) {
+  const d = String(due || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || status === '완료') return 0;
+  const t = today || localDateStr();
+  if (d >= t) return 0;
+  const ms = Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)) - Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  return Math.max(1, Math.round(ms / 86400000));
+}
 const KEY = {
   meta: function (k) { return 'meta.' + k; },
   weight: function (id) { return 'weight.' + id; },
@@ -1113,17 +1219,21 @@ function buildReportModel(data) {
     };
   });
 
+  const today = data.today || localDateStr();
   const planRows = steps.map(function (s, i) {
+    const status = PLAN_STATES.indexOf(s.status) !== -1 ? s.status : '예정';
     return {
       phase: 'Phase ' + (i + 1),
       title: String(s.title || '').trim() || '(단계명 없음)',
       period: String(s.period || '').trim() || '-',
       due: String(s.due || '').trim(),
-      status: PLAN_STATES.indexOf(s.status) !== -1 ? s.status : '예정',
+      status: status,
+      late: lateDays(s.due, status, today),
       owner: String(s.owner || '').trim() || '-',
       output: String(s.output || '').trim() || '-'
     };
   });
+  progress.late = planRows.filter(function (p) { return p.late > 0; }).length;
 
   const risks = [];
   checks.forEach(function (c) {
@@ -1155,6 +1265,11 @@ function buildReportModel(data) {
   risks.push('환율·원자재·물류비 변동에 따른 원가 상승 → 계약 시 원가 연동 조항과 상한선(Cap) 명시');
   risks.push('제작 일정 지연 → 단계별 마일스톤과 지연 페널티(LD) 조항 반영, 주간 진척 보고');
   risks.push('글로벌 A/S 거점의 실제 대응 지연 → 계약서에 응답 시간(SLA)·현장 출동 기한·미이행 페널티 명시');
+  const lateRows = planRows.filter(function (p) { return p.late > 0; });
+  if (lateRows.length) {
+    risks.unshift('추진 일정 지연 ' + lateRows.length + '건 — ' + lateRows.map(function (p) { return p.phase + ' ' + p.title + '(' + p.late + '일)'; }).join(' · ') +
+      ' → 대응: 지연 원인 확인 후 목표 완료일 재설정, 후속 단계 일정 영향 점검');
+  }
   if (suppliers.length >= 2) risks.push('단일 업체 의존 리스크 → 1차/2차 협력사 이원화 및 2차 업체 예비 견적 유지');
   if (suppliers.length === 0) risks.push('검토 중인 후보 업체가 없습니다. 비교 분석 탭에서 후보 업체를 추가한 뒤 다시 보고하세요');
 
@@ -1218,7 +1333,7 @@ function buildMarkdown(m) {
   L.push('- 검증 상태: 검증완료 ' + vc['검증완료'] + ' · 확인필요 ' + vc['확인필요'] + ' · 보류/주의 ' + vc['보류/주의']);
   if (m.summary.reqComplete.length) L.push('- 필수 조건 4/4 충족: ' + m.summary.reqComplete.join(' · '));
   if (m.summary.reqIncomplete.length) L.push('- 필수 조건 미충족: ' + m.summary.reqIncomplete.join(' · '));
-  L.push('- 추진플랜 진행률: ' + pg.pct + '% (완료 ' + pg.done + ' · 진행중 ' + pg.doing + ' · 예정 ' + pg.todo + ', 전체 ' + pg.total + '단계)');
+  L.push('- 추진플랜 진행률: ' + pg.pct + '% (완료 ' + pg.done + ' · 진행중 ' + pg.doing + ' · 예정 ' + pg.todo + ', 전체 ' + pg.total + '단계)' + (pg.late ? ' — ※ 일정 지연 ' + pg.late + '건' : ''));
   if (top) {
     L.push('- 가중점수 ' + (top.tied ? '공동 ' : '') + '1위 추천: ' + top.name + ' — ' + top.total.toFixed(2) + ' / 5.00');
     L.push('- 1위 추천 강점 항목: ' + top.strong.map(function (s) { return s.label + '(' + s.score + '점)'; }).join(' · '));
@@ -1273,7 +1388,7 @@ function buildMarkdown(m) {
     L.push('| 단계 | 내용 | 일정 | 목표일 | 상태 | 담당 | 핵심 산출물 |');
     L.push('|:---:|:---|:---:|:---:|:---:|:---|:---|');
     m.planRows.forEach(function (p) {
-      L.push('| ' + [p.phase, mdCell(p.title), mdCell(p.period), mdCell(p.due), mdCell(p.status), mdCell(p.owner), mdCell(p.output)].join(' | ') + ' |');
+      L.push('| ' + [p.phase, mdCell(p.title), mdCell(p.period), mdCell(p.due), mdCell(p.status + (p.late ? ' (지연 ' + p.late + '일)' : '')), mdCell(p.owner), mdCell(p.output)].join(' | ') + ' |');
     });
   } else {
     L.push('등록된 추진 단계가 없습니다.');
@@ -1768,7 +1883,7 @@ function stepCardHTML(step) {
     '<div class="step-head">' +
       '<label class="chk-wrap"><input type="checkbox" class="chk" data-action="done" aria-label="단계 완료"><span class="chk-box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span></label>' +
       '<div class="step-title-col">' +
-        '<div class="step-meta"><span class="phase" data-role="phase">Phase</span><span class="badge neutral" data-role="status"><i class="dot"></i>예정</span></div>' +
+        '<div class="step-meta"><span class="phase" data-role="phase">Phase</span><span class="badge neutral" data-role="status"><i class="dot"></i>예정</span><span class="badge bad" data-role="late" hidden><i class="dot"></i>지연</span></div>' +
         '<input class="inp step-title" data-field="title" type="text" autocomplete="off" value="' + esc(step.title) + '" aria-label="단계명">' +
       '</div>' +
     '</div>' +
@@ -1806,11 +1921,20 @@ function renderPlan() {
   document.getElementById('planPct').textContent = pg.pct + '%';
   document.getElementById('planBar').style.width = pg.pct + '%';
   document.getElementById('planBarWrap').setAttribute('aria-valuenow', String(pg.pct));
-  document.getElementById('planCounts').textContent = '완료 ' + pg.done + ' · 진행중 ' + pg.doing + ' · 예정 ' + pg.todo + ' · 전체 ' + pg.total + '단계';
+  const today = todayStr();
+  const lateCount = data.steps.filter(function (s) { return lateDays(s.due, s.status, today) > 0; }).length;
+  document.getElementById('planCounts').textContent = '완료 ' + pg.done + ' · 진행중 ' + pg.doing + ' · 예정 ' + pg.todo + ' · 전체 ' + pg.total + '단계' +
+    (lateCount ? ' · 지연 ' + lateCount + '건' : '');
   state.planIds.forEach(function (id, i) {
     const s = state.steps[id];
     const card = stepListEl.querySelector('.step[data-id="' + id + '"]');
     if (!s || !card) return;
+    const late = lateDays(s.due, s.status, today);
+    const lateEl = card.querySelector('[data-role="late"]');
+    if (lateEl) {
+      lateEl.hidden = !late;
+      lateEl.innerHTML = '<i class="dot"></i>' + (late ? '지연 ' + late + '일' : '지연');
+    }
     const phaseEl = card.querySelector('[data-role="phase"]');
     if (phaseEl) phaseEl.textContent = 'Phase ' + (i + 1);
     const badge = card.querySelector('[data-role="status"]');
@@ -1876,6 +2000,17 @@ stepListEl.addEventListener('input', function (e) {
   if (!s) return;
   s[field] = e.target.value;
   saveStepField(store, s.id, field, e.target.value);
+  if (field === 'due') renderPlan();
+  renderReport();
+});
+stepListEl.addEventListener('change', function (e) {
+  if (!e.target || !e.target.dataset || e.target.dataset.field !== 'due') return;
+  const card = e.target.closest ? e.target.closest('.step') : null;
+  const s = card ? state.steps[card.dataset.id] : null;
+  if (!s) return;
+  s.due = e.target.value;
+  saveStepField(store, s.id, 'due', s.due);
+  renderPlan();
   renderReport();
 });
 stepListEl.addEventListener('change', function (e) {
@@ -1921,7 +2056,8 @@ function renderReport() {
   const stats = '<div class="stats">' +
     '<div class="stat"><div class="stat-label">검토 업체 수</div><div class="stat-val">' + m.summary.supplierCount + '<span class="stat-unit">개사</span></div></div>' +
     '<div class="stat"><div class="stat-label">검증 상태 (완료 · 확인 · 보류)</div><div class="stat-val small-val">' + vc['검증완료'] + ' · ' + vc['확인필요'] + ' · ' + vc['보류/주의'] + '</div></div>' +
-    '<div class="stat"><div class="stat-label">추진플랜 진행률</div><div class="stat-val">' + pg.pct + '<span class="stat-unit">%</span></div></div>' +
+    '<div class="stat"><div class="stat-label">추진플랜 진행률</div><div class="stat-val">' + pg.pct + '<span class="stat-unit">%</span>' +
+      (pg.late ? ' <span class="stat-unit rl-late">지연 ' + pg.late + '건</span>' : '') + '</div></div>' +
     '<div class="stat"><div class="stat-label">가중점수 ' + (top && top.tied ? '공동 ' : '') + '1위 추천</div><div class="stat-val small-val">' + (top ? esc(top.name) + ' <span class="stat-score">' + top.total.toFixed(2) + '</span>' : '-') + '</div></div>' +
     '</div>' +
     (top ? '<p class="rmeta-line">주요 강점 항목: ' + esc(top.strong.map(function (s) { return s.label + '(' + s.score + '점)'; }).join(' · ')) +
@@ -1962,7 +2098,8 @@ function renderReport() {
 
   const planHtml = m.planRows.length ? m.planRows.map(function (p) {
     return '<div class="rplan-row">' +
-      '<div class="rplan-top"><span class="rplan-phase">' + esc(p.phase) + '</span><span class="badge ' + statusTone(p.status) + '"><i class="dot"></i>' + esc(p.status) + '</span></div>' +
+      '<div class="rplan-top"><span class="rplan-phase">' + esc(p.phase) + '</span><span class="badge ' + statusTone(p.status) + '"><i class="dot"></i>' + esc(p.status) + '</span>' +
+        (p.late ? '<span class="badge bad"><i class="dot"></i>지연 ' + p.late + '일</span>' : '') + '</div>' +
       '<div class="rplan-title">' + esc(p.title) + '</div>' +
       '<div class="rplan-meta">' + esc(p.period) + (p.due ? ' · 목표 ' + esc(p.due) : '') + ' · 담당 ' + esc(p.owner) + '</div>' +
       '<div class="rplan-out">산출물: ' + esc(p.output) + '</div>' +
@@ -2053,6 +2190,182 @@ mdBtn.addEventListener('click', function () {
   }
 });
 
+/* ---------- Score guide ---------- */
+function renderScoreGuide() {
+  const el = document.getElementById('scoreGuide');
+  if (!el) return;
+  el.innerHTML = CRITERIA.map(function (c) {
+    const g = SCORE_GUIDE[c.id] || {};
+    return '<div class="guide-item"><b>' + esc(c.label) + '</b><ul>' +
+      [5, 3, 1].map(function (n) { return '<li><span class="gs">' + n + '점</span><span>' + esc(g[n] || '-') + '</span></li>'; }).join('') +
+      '</ul></div>';
+  }).join('') + '<p class="hint" style="margin-top:0">4점·2점은 그 사이 수준일 때 줍니다.</p>';
+}
+
+/* ---------- Print ---------- */
+document.getElementById('printBtn').addEventListener('click', function () {
+  renderReport();
+  window.print();
+});
+
+/* ---------- Backup / restore / reset ---------- */
+const APP_PREFIXES = ['meta.', 'weight.', 'supplier.', 'plan.'];
+const BACKUP_APP = 'china-supplier-dev-tool';
+const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+let pendingRestore = null;
+
+function clearAppKeys() {
+  const ls = getLocalStorage();
+  if (!ls) return;
+  const keys = [];
+  try {
+    for (let i = 0; i < ls.length; i++) {
+      const k = ls.key(i);
+      if (k && APP_PREFIXES.some(function (p) { return k.indexOf(p) === 0; })) keys.push(k);
+    }
+  } catch (e) {}
+  keys.forEach(function (k) { store.remove(k); });
+}
+function txt(v, max) { return String(v === null || v === undefined ? '' : v).slice(0, max || 2000); }
+function uniqIds(list) {
+  const seen = {};
+  return (Array.isArray(list) ? list : []).filter(function (x) {
+    if (!x || typeof x.id !== 'string' || !ID_RE.test(x.id) || seen[x.id]) return false;
+    seen[x.id] = true;
+    return true;
+  }).slice(0, 100);
+}
+/* 백업 파일 내용 검사: 형식이 맞으면 정리된 데이터, 아니면 null */
+function parseBackup(text) {
+  let obj;
+  try { obj = JSON.parse(text); } catch (e) { return null; }
+  if (!obj || typeof obj !== 'object') return null;
+  const d = obj.data && typeof obj.data === 'object' ? obj.data : obj;
+  if (!Array.isArray(d.suppliers) || !Array.isArray(d.steps)) return null;
+  return {
+    meta: d.meta && typeof d.meta === 'object' ? d.meta : {},
+    weights: d.weights && typeof d.weights === 'object' ? d.weights : {},
+    suppliers: uniqIds(d.suppliers),
+    steps: uniqIds(d.steps),
+    exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt.slice(0, 40) : ''
+  };
+}
+function writeBackup(d) {
+  clearAppKeys();
+  ['title', 'date', 'project', 'request', 'paymentTerms'].forEach(function (k) {
+    if (d.meta[k] !== undefined) store.set(KEY.meta(k), txt(d.meta[k]));
+  });
+  CRITERIA.forEach(function (c) {
+    if (d.weights[c.id] !== undefined) store.set(KEY.weight(c.id), clampWeight(d.weights[c.id]));
+  });
+  saveSupplierIds(store, d.suppliers.map(function (s) { return s.id; }));
+  d.suppliers.forEach(function (s) {
+    ['name', 'costRate', 'leadWeeks', 'asNote', 'paymentNote', 'pros', 'cons', 'risk'].forEach(function (f) {
+      if (s[f] !== undefined) saveSupplierField(store, s.id, f, txt(s[f]));
+    });
+    saveSupplierField(store, s.id, 'verify', VERIFY_STATES.indexOf(s.verify) !== -1 ? s.verify : '확인필요');
+    CRITERIA.forEach(function (c) { saveSupplierScore(store, s.id, c.id, clampScore(s.scores && s.scores[c.id])); });
+    REQUIRED_CONDITIONS.forEach(function (c) { saveSupplierReq(store, s.id, c.id, reqState(s.req && s.req[c.id])); });
+  });
+  savePlanIds(store, d.steps.map(function (s) { return s.id; }));
+  d.steps.forEach(function (s) {
+    ['title', 'period', 'owner', 'output'].forEach(function (f) {
+      if (s[f] !== undefined) saveStepField(store, s.id, f, txt(s[f]));
+    });
+    saveStepField(store, s.id, 'due', /^\d{4}-\d{2}-\d{2}$/.test(String(s.due || '')) ? s.due : '');
+    saveStepField(store, s.id, 'status', PLAN_STATES.indexOf(s.status) !== -1 ? s.status : '예정');
+  });
+}
+/* 저장소에서 전체 상태를 다시 읽어 화면을 새로 그림 (새로고침 없이) */
+function reloadWithMessage(msg) {
+  state.meta = {
+    title: store.get(KEY.meta('title'), DEFAULT_META.title),
+    date: store.get(KEY.meta('date'), todayStr()),
+    project: store.get(KEY.meta('project'), DEFAULT_META.project),
+    request: store.get(KEY.meta('request'), DEFAULT_META.request),
+    paymentTerms: store.get(KEY.meta('paymentTerms'), DEFAULT_META.paymentTerms)
+  };
+  CRITERIA.forEach(function (c) {
+    state.weights[c.id] = clampWeight(store.get(KEY.weight(c.id), DEFAULT_WEIGHTS[c.id]));
+  });
+  const s = loadSuppliersFromStore(store);
+  state.supplierIds = s.ids;
+  state.suppliers = s.suppliers;
+  const p = loadPlanFromStore(store);
+  state.planIds = p.ids;
+  state.steps = p.steps;
+  fillMetaInputs();
+  pendingRestore = null;
+  restoreConfirm.hidden = true;
+  resetConfirm.hidden = true;
+  resetBtn.hidden = false;
+  renderWeights();
+  renderSupplierList();
+  renderStepList();
+  renderPlan();
+  renderCompare();
+  renderReport();
+  toast(msg);
+}
+function fillMetaInputs() {
+  document.getElementById('metaTitle').value = state.meta.title;
+  document.getElementById('metaDate').value = state.meta.date;
+  document.getElementById('metaProject').value = state.meta.project;
+  document.getElementById('metaRequest').value = state.meta.request;
+  document.getElementById('metaPaymentTerms').value = state.meta.paymentTerms;
+}
+
+document.getElementById('backupBtn').addEventListener('click', function () {
+  const payload = { app: BACKUP_APP, version: 1, exportedAt: new Date().toISOString(), data: collectState() };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '중국_업체_개발_추진_백업_' + todayStr() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} a.remove(); }, 2000);
+  toast('백업 파일을 저장했습니다');
+});
+
+const restoreFile = document.getElementById('restoreFile');
+const restoreConfirm = document.getElementById('restoreConfirm');
+document.getElementById('restoreBtn').addEventListener('click', function () {
+  restoreFile.value = '';
+  restoreFile.click();
+});
+restoreFile.addEventListener('change', function () {
+  const f = restoreFile.files && restoreFile.files[0];
+  if (!f) return;
+  if (f.size > 2 * 1024 * 1024) { toast('파일이 너무 큽니다 (2MB 이하 백업 파일만 불러올 수 있어요)'); return; }
+  const reader = new FileReader();
+  reader.onload = function () {
+    const d = parseBackup(String(reader.result || ''));
+    if (!d) { pendingRestore = null; restoreConfirm.hidden = true; toast('이 툴의 백업 파일이 아니거나 내용이 손상되었습니다'); return; }
+    pendingRestore = d;
+    document.getElementById('restoreConfirmText').textContent =
+      '업체 ' + d.suppliers.length + '개 · 단계 ' + d.steps.length + '개' + (d.exportedAt ? ' (' + d.exportedAt.slice(0, 10) + ' 백업)' : '') +
+      '로 현재 내용을 바꿀까요? 지금 입력한 내용은 지워집니다.';
+    restoreConfirm.hidden = false;
+  };
+  reader.onerror = function () { toast('파일을 읽지 못했습니다'); };
+  reader.readAsText(f);
+});
+document.getElementById('restoreNo').addEventListener('click', function () { pendingRestore = null; restoreConfirm.hidden = true; });
+document.getElementById('restoreYes').addEventListener('click', function () {
+  if (!pendingRestore) return;
+  writeBackup(pendingRestore);
+  reloadWithMessage('백업 파일을 불러왔습니다');
+});
+
+const resetConfirm = document.getElementById('resetConfirm');
+const resetBtn = document.getElementById('resetBtn');
+resetBtn.addEventListener('click', function () { resetConfirm.hidden = false; resetBtn.hidden = true; });
+document.getElementById('resetNo').addEventListener('click', function () { resetConfirm.hidden = true; resetBtn.hidden = false; });
+document.getElementById('resetYes').addEventListener('click', function () {
+  clearAppKeys();
+  reloadWithMessage('예시 데이터로 초기화했습니다');
+});
+
 /* ---------- Init ---------- */
 (function init() {
   // meta inputs
@@ -2098,6 +2411,7 @@ mdBtn.addEventListener('click', function () {
   renderPlan();
   renderCompare();
   renderReport();
+  renderScoreGuide();
   switchTab(sessionGet('ui.tab', 'compare'));
 })();
 /* ==== APP:END ==== */
